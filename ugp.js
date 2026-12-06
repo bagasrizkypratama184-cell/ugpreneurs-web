@@ -81,6 +81,45 @@
     }
   ];
 
+  // 0. Button Press Ripple + Tactile Spring & Section Transition Animations
+  function triggerAnim(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.btn, .tab, .nav__toggle');
+    if (!btn || btn.disabled) return;
+    btn.classList.add('is-pressed');
+    setTimeout(() => btn.classList.remove('is-pressed'), 180);
+
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const ripple = document.createElement('span');
+    ripple.className = 'ugp-ripple';
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${(e.clientX ? e.clientX - rect.left : rect.width / 2) - size / 2}px`;
+    ripple.style.top = `${(e.clientY ? e.clientY - rect.top : rect.height / 2) - size / 2}px`;
+    btn.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+  });
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    if (!hash || hash === '#') return;
+    const target = document.querySelector(hash);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    triggerAnim(target, 'ugp-section-arrive');
+    if (history.pushState) history.pushState(null, '', hash);
+  });
+
   // 1. Mobile Navigation Drawer + Escape + Dropdown card deep-linking
   const nav = document.querySelector('.nav');
   const navToggle = document.querySelector('.nav__toggle');
@@ -114,13 +153,17 @@
         t.setAttribute('aria-selected', String(active));
         const panelId = t.getAttribute('aria-controls');
         const panel = panelId ? document.getElementById(panelId) : null;
-        if (panel) panel.hidden = !active;
+        if (panel) {
+          panel.hidden = !active;
+          if (active) triggerAnim(panel, 'ugp-panel-enter');
+        }
       });
     });
   });
 
   // 3. Divisi Tab Switcher + Nav dropdown jump links
   const divTabs = Array.from(document.querySelectorAll('[data-div-tab]'));
+  const divPanel = document.getElementById('divisi-panel');
   const divTitle = document.getElementById('div-title');
   const divKoord = document.getElementById('div-koord');
   const divFungsi = document.getElementById('div-fungsi');
@@ -141,6 +184,7 @@
       divImg.src = d.foto;
       divImg.alt = `Foto ${d.koord}, ${d.title}`;
     }
+    triggerAnim(divPanel, 'ugp-panel-enter');
   }
   divTabs.forEach((btn) => {
     btn.addEventListener('click', () => renderDivisi(btn.dataset.divTab));
@@ -218,6 +262,7 @@
   const galPrev = document.getElementById('gal-prev');
   const galNext = document.getElementById('gal-next');
 
+  const galStage = document.querySelector('.ugp-gallery-stage');
   function renderGallery(idx) {
     galIdx = (idx + GALLERY_DATA.length) % GALLERY_DATA.length;
     const item = GALLERY_DATA[galIdx];
@@ -226,6 +271,7 @@
     if (galTitle) galTitle.textContent = item.title;
     if (galDesc) galDesc.textContent = item.desc;
     galTabs.forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.galIdx) === galIdx)));
+    triggerAnim(galStage, 'ugp-panel-enter');
   }
   galTabs.forEach((b) => b.addEventListener('click', () => renderGallery(Number(b.dataset.galIdx))));
   if (galPrev) galPrev.addEventListener('click', () => renderGallery(galIdx - 1));
@@ -253,6 +299,7 @@
       posterStageBtn.dataset.posterSrc = tab.dataset.posterSrc;
       posterStageBtn.dataset.posterTitle = tab.dataset.posterTitle;
       posterStageBtn.dataset.posterAlt = tab.dataset.posterAlt;
+      triggerAnim(posterStageImg, 'ugp-panel-enter');
     }
   }
   posterTabs.forEach((btn, i) => btn.addEventListener('click', () => selectPoster(i)));

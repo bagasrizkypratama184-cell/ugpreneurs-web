@@ -117,20 +117,108 @@ main > .hero.hero--photo > .wrap {
   color: #ffffff;
 }
 
-/* High-contrast buttons & tabs in BOTH light and dark Navy sections */
+/* High-contrast pill buttons, tactile press physics & tab animations */
+html {
+  scroll-behavior: smooth;
+}
+main > :is(section, .section),
+footer.closing {
+  scroll-margin-top: calc(var(--nav, 64px) + 12px);
+}
+.btn,
+.tab,
+.nav__toggle {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px !important;
+  text-decoration: none !important;
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease;
+}
 .btn--primary {
   background: #6d28d9;
   color: #ffffff;
   border-color: #6d28d9;
+  box-shadow: 0 6px 18px -6px rgb(109 40 217 / 0.45);
 }
 .btn--primary:hover {
   background: #5b21b6;
   color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -6px rgb(109 40 217 / 0.55);
 }
 .btn--secondary {
-  color: var(--ink);
-  border-color: var(--line-strong);
+  background: #eaebf5;
+  color: #0f1d4a;
+  border: 1px solid #c5cbe3;
 }
+.btn--secondary:hover {
+  background: #dfe2f2;
+  color: #0f1d4a;
+  border-color: #6d28d9;
+  transform: translateY(-2px);
+}
+.btn:active,
+.btn.is-pressed,
+.tab:active,
+.tab.is-pressed,
+.nav__toggle:active,
+.nav__toggle.is-pressed {
+  transform: translateY(1px) scale(0.95) !important;
+  box-shadow: 0 2px 8px -2px rgb(15 29 74 / 0.25);
+}
+.ugp-ripple {
+  position: absolute;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.38);
+  transform: scale(0);
+  pointer-events: none;
+  animation: ugp-ripple-anim 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.tab .ugp-ripple,
+.btn--secondary .ugp-ripple,
+.nav__toggle .ugp-ripple {
+  background: rgb(109 40 217 / 0.18);
+}
+@keyframes ugp-ripple-anim {
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* Section arrival & panel switch animations */
+.ugp-section-arrive > .wrap {
+  animation: ugp-arrive 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ugp-panel-enter {
+  animation: ugp-panel-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes ugp-arrive {
+  0% {
+    opacity: 0.72;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ugp-panel-in {
+  0% {
+    opacity: 0.45;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -139,24 +227,26 @@ main > .hero.hero--photo > .wrap {
 .tab {
   min-height: 40px;
   padding: 0 var(--s-4);
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   border: 1px solid #9aa4c4;
   background: #ffffff;
   color: #0f1d4a;
+  font-family: var(--font-text);
   font-size: var(--t-small);
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 .tab:hover {
   border-color: #6d28d9;
   color: #6d28d9;
   background: #f5f3ff;
+  transform: translateY(-1px);
 }
 .tab[aria-selected="true"] {
   background: #6d28d9;
   color: #ffffff;
   border-color: #6d28d9;
+  box-shadow: 0 4px 14px -4px rgb(109 40 217 / 0.45);
 }
 .ground-inverse .tab {
   background: #172a66;
@@ -173,6 +263,7 @@ main > .hero.hero--photo > .wrap {
   color: #0f1d4a;
   border-color: #7ac943;
   font-weight: 600;
+  box-shadow: 0 4px 14px -4px rgb(122 201 67 / 0.45);
 }
 
 /* Hero card readability over GBIC photo */
@@ -578,24 +669,25 @@ dialog.ugp-dialog::backdrop {
 /* Mobile navbar breathing room — logo + CTA + toggle fit cleanly inside 360px-390px */
 @media (max-width: 639px) {
   .nav__bar {
-    gap: 8px;
-    padding-inline: 14px;
+    gap: 6px;
+    padding-inline: 12px;
   }
   .nav__logo img {
-    height: 26px;
+    height: 24px;
     width: auto;
-    max-width: 126px;
+    max-width: 112px;
   }
   .nav__cta .btn {
-    padding-inline: 10px;
-    min-height: 38px;
-    font-size: 13px;
+    padding-inline: 12px;
+    min-height: 36px;
+    height: 36px;
+    font-size: 12.5px;
     white-space: nowrap;
   }
   .nav__toggle {
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
   }
 }
 
@@ -621,5 +713,7 @@ a[href], button, select, summary, input[type="submit"], .tab {
   font-size: var(--t-small);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ugp-poster-stage, .tab, [data-peek-to], .ugp-poster-row { transition: none; }
+  html { scroll-behavior: auto; }
+  .btn, .tab, .nav__toggle, .ugp-poster-stage, [data-peek-to], .ugp-poster-row { transition: none; }
+  .ugp-ripple, .ugp-section-arrive > .wrap, .ugp-panel-enter { animation: none; }
 }
