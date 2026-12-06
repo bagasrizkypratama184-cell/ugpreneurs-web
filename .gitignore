@@ -1,0 +1,25 @@
+# Local verification & build artifacts
+.taste-skill/
+shots/
+
+# Non-web project deliverables (excluded per user choice)
+BRD_UGPreneurs_v1.0.docx
+
+# Unused design-kit demos & libraries — keep only CSS & UGPreneurs images
+assets/*
+!assets/system.css
+!assets/images/
+!assets/ui/
+assets/ui/*
+!assets/ui/cards.css
+!assets/motion/
+assets/motion/*
+!assets/motion/motion.css
+!assets/layout/
+assets/layout/*
+!assets/layout/layout.css
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
